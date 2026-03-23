@@ -1,17 +1,20 @@
 FROM rocker/r-ver:4.3.1
 
-# Install system dependencies
+# Install system dependencies including ICU
 RUN apt-get update && apt-get install -y \
     libsqlite3-dev \
     libcurl4-openssl-dev \
     libssl-dev \
     libxml2-dev \
     libsodium-dev \
-    libsecret-1-dev \
+    libicu-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Install R packages
-RUN Rscript -e "install.packages(c('DBI', 'RSQLite', 'plumber'), repos='https://packagemanager.posit.co/cran/__linux__/bookworm/latest')"
+# Install stringi from source first to avoid ICU mismatch
+RUN Rscript -e "install.packages('stringi', repos='https://cloud.r-project.org', type='source')"
+
+# Install remaining packages
+RUN Rscript -e "install.packages(c('DBI', 'RSQLite', 'plumber'), repos='https://cloud.r-project.org')"
 
 # Set working directory
 WORKDIR /app
