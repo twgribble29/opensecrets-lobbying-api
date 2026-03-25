@@ -23,6 +23,11 @@ def get_con():
         con.close()
 
 
+@app.get("/")
+def root():
+    return {"status": "ok", "docs": "/docs"}
+
+
 @app.get("/healthz")
 def healthz():
     return {"status": "ok", "message": "OpenSecrets Lobbying API is running"}
